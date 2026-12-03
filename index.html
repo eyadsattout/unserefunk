@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Eyad & Hawlir</title>
+<meta name="description" content="Unser Walkie-Talkie: gedrückt halten und sprechen. Zu zweit oder in der Gruppe.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eyad & Hawlir">
+<meta name="theme-color" content="#0b0614">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0b0614;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
+  --text:#f6f0ff;--muted:#b9a9d6;--pink:#ff3fa4;--violet:#8b5cff;--cyan:#38e1ff;--lime:#b6ff5c;--amber:#ffb84d;
+  --ok:#3df5a6;--warn:#ffc04d;--bad:#ff5d6c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--text);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 12%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 40%,#fff9 50%,transparent 51%),
+    radial-gradient(1px 1px at 30% 62%,#fff5 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 85%,#fff7 50%,transparent 51%),
+    radial-gradient(1px 1px at 8% 90%,#fff6 50%,transparent 51%),
+    radial-gradient(120% 70% at 50% -10%,#3a1470 0%,transparent 60%),
+    radial-gradient(90% 60% at 50% 115%,#5a0f45 0%,transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  -webkit-user-select:none;user-select:none;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh
+}
+main{flex:1;display:flex;flex-direction:column;max-width:460px;width:100%;margin:0 auto;padding:18px 0 14px}
+.hidden{display:none!important}
+.brand{text-align:center;margin:6px 0 2px;font-size:30px;font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet) 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(139,92,255,.55))}
+.brand .amp{color:var(--pink);-webkit-text-fill-color:var(--pink)}
+.sub{text-align:center;color:var(--muted);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.07);color:var(--text);width:100%;cursor:pointer}
+button.glow{border:0;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--violet),var(--pink));box-shadow:0 0 24px rgba(255,63,164,.45)}
+button.glow2{border:0;font-weight:700;color:#06121a;background:linear-gradient(90deg,var(--cyan),var(--lime));box-shadow:0 0 24px rgba(56,225,255,.4)}
+button.big{padding:20px 16px;font-size:19px}
+input{font:inherit;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);
+  text-align:center;-webkit-user-select:text;user-select:text}
+input.code{text-transform:uppercase;letter-spacing:3px}
+.row{display:flex;gap:10px;margin-top:10px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px;text-align:center}
+.small{font-size:14px;color:var(--muted)}
+.center{text-align:center}
+.codeTxt{font-family:ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--cyan)}
+
+.who{display:flex;gap:12px}
+.who button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;font-weight:700;font-size:19px}
+
+.pair{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 4px}
+.heart{color:var(--pink);font-size:26px;filter:drop-shadow(0 0 10px var(--pink));animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.person{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px;transition:transform .2s;min-width:0}
+.person .nm{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ava{--c:var(--violet);width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;flex:none;
+  background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 70%,#fff),var(--c));background-size:cover;background-position:center;
+  box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c),0 0 22px var(--c);position:relative;transition:box-shadow .2s}
+.ava.eyad{--c:var(--cyan)} .ava.hawlir{--c:var(--pink)}
+.ava.c0{--c:var(--lime)} .ava.c1{--c:var(--amber)} .ava.c2{--c:var(--violet)} .ava.c3{--c:var(--cyan)} .ava.c4{--c:var(--pink)}
+.ava.big{width:112px;height:112px;font-size:44px}
+.ava.sm{width:54px;height:54px;font-size:22px}
+.ava .cam{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#000c;border:1px solid var(--line);display:grid;place-items:center;font-size:15px}
+.person .st{font-size:12px;font-weight:600;color:var(--muted)}
+.person .st.on{color:var(--ok)}
+.person.speaking{transform:scale(1.12)}
+.person.speaking .ava{animation:ring 1s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c),0 0 0 6px color-mix(in srgb,var(--c) 70%,transparent),0 0 22px var(--c)}
+  100%{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c),0 0 0 30px transparent,0 0 40px var(--c)}}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;margin:6px 0}
+.modeTag{text-align:center;font-weight:800;letter-spacing:1px;font-size:13px;color:var(--cyan);text-transform:uppercase;margin-bottom:10px}
+
+#incoming{text-align:center;font-weight:800;font-size:22px;min-height:34px;margin-top:8px;color:var(--pink);text-shadow:0 0 14px var(--pink)}
+#talkWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:250px}
+#talk{width:min(64vw,250px);height:min(64vw,250px);border-radius:50%;border:0;font-size:20px;font-weight:800;line-height:1.3;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#b18cff,var(--violet) 45%,#4b1fa8);
+  box-shadow:0 0 0 6px rgba(139,92,255,.25),0 0 0 14px rgba(139,92,255,.12),0 0 60px rgba(139,92,255,.7);
+  touch-action:none;transition:transform .1s,background .2s,box-shadow .2s}
+#talk.active{transform:scale(.95);background:radial-gradient(circle at 35% 30%,#ff9ad0,var(--pink) 45%,#a3125f);
+  box-shadow:0 0 0 8px rgba(255,63,164,.35),0 0 0 22px rgba(255,63,164,.14),0 0 90px rgba(255,63,164,.9)}
+#talk:disabled{filter:grayscale(.7) brightness(.6);box-shadow:none}
+#talk .ico{font-size:40px;display:block;margin-bottom:4px}
+.latch{margin:0 auto 14px;max-width:300px;font-weight:700;border-radius:999px}
+.latch.on{border:0;color:#fff;background:linear-gradient(90deg,var(--pink),#ff7a59);box-shadow:0 0 26px rgba(255,63,164,.6);animation:pulse 1.4s ease-in-out infinite}
+.latch:disabled{opacity:.4}
+.trust{margin:10px auto;max-width:340px;padding:14px;border-radius:18px;background:rgba(139,92,255,.14);border:1px solid var(--violet);text-align:center;font-weight:700}
+.trust.warn{background:rgba(255,77,109,.15);border-color:#ff4d6d}
+.trust .row{display:flex;gap:8px;margin-top:12px} .trust .row button{padding:12px 8px;font-size:15px}
+.trust small{display:block;font-weight:400;color:var(--muted);margin-top:6px}
+.call.on{border:0;color:#fff;background:linear-gradient(90deg,#16c784,#0fa3b1);box-shadow:0 0 26px rgba(22,199,132,.6);animation:pulse 1.4s ease-in-out infinite}
+.call.ring{border-color:#16c784;color:#7dffc4;animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+
+.status{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)} .dot.off{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Eyad <span class="amp">&amp;</span> Hawlir</div>
+  <p class="sub" id="tagline">Unser eigenes Walkie-Talkie</p>
+  <button class="glow2 hidden" id="updateBtn" style="margin-bottom:10px">✨ Neue Version da – hier tippen</button>
+  <div class="card hidden" id="oldWarn" style="border-color:var(--warn);color:var(--warn);text-align:center;font-weight:700;font-size:15px"></div>
+
+  <!-- Wer bist du? -->
+  <section id="whoScreen" class="hidden">
+    <div class="card">
+      <p class="center" style="margin:0 0 12px;font-weight:700">Wer bist du?</p>
+      <div class="who">
+        <button id="beEyad"><div class="ava eyad">E</div>Eyad</button>
+        <button id="beHawlir"><div class="ava hawlir">H</div>Hawlir</button>
+      </div>
+      <button id="beGuest" style="margin-top:12px">Jemand anderes (nur Gruppe)</button>
+    </div>
+  </section>
+
+  <!-- Name für Gäste -->
+  <section id="nameScreen" class="hidden">
+    <div class="card">
+      <p class="center" style="margin:0 0 10px;font-weight:700">Wie heißt du?</p>
+      <input id="nameIn" maxlength="16" autocomplete="off" placeholder="Dein Name">
+      <button class="glow2" id="nameOk" style="margin-top:10px">Weiter</button>
+      <div class="err" id="nameErr"></div>
+    </div>
+    <button id="nameBack">Zurück</button>
+  </section>
+
+  <!-- Hawlir ohne Link -->
+  <section id="codeScreen" class="hidden">
+    <div class="card">
+      <p class="center" style="margin:0 0 10px">Öffne den Link von Eyad.<br><span class="small">Oder gib den Code ein:</span></p>
+      <input id="codeIn" class="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="CODE">
+      <button class="glow" id="joinBtn" style="margin-top:10px">Weiter</button>
+      <div class="err" id="codeErr"></div>
+    </div>
+    <button id="codeBack">Zurück</button>
+  </section>
+
+  <!-- Geheimer PIN -->
+  <section id="pinScreen" class="hidden">
+    <div class="card center">
+      <p style="margin:0 0 6px;font-size:22px">🔑</p>
+      <p style="margin:0 0 4px;font-weight:700">Euer geheimer PIN</p>
+      <p class="small" style="margin:0 0 10px">Eyad und Hawlir geben denselben PIN ein.<br>Mindestens 4 Zahlen.</p>
+      <input id="pinIn" class="code" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="PIN">
+      <button class="glow" id="pinOk" style="margin-top:10px">Weiter</button>
+      <div class="err" id="pinErr"></div>
+    </div>
+    <button id="pinBack">Zurück</button>
+  </section>
+
+  <!-- Start: Hawlir oder Gruppe -->
+  <section id="homeScreen" class="hidden">
+    <div class="card">
+      <div class="pair">
+        <div class="person"><div class="ava big" id="meAvaHome"><span class="cam">📷</span></div><span id="meNameHome"></span></div>
+        <div class="heart">♥</div>
+        <div class="person"><div class="ava big" id="youAvaHome"></div><span id="youNameHome"></span></div>
+      </div>
+      <p class="small center" style="margin:12px 0 0">Tippe auf dein Bild, um ein Foto zu wählen.</p>
+    </div>
+    <button class="glow big" id="duoBtn">♥ Mit <span id="duoName"></span> funken</button>
+    <button class="glow2 big" id="groupBtn" style="margin-top:10px">👥 Gruppe</button>
+    <div class="err" id="homeErr"></div>
+    <div class="row" id="shareRow"><button id="shareBtn">Link an Hawlir senden</button></div>
+    <div class="row"><button id="pinChange">🔑 PIN ändern</button><button id="resetBtn">Neu einrichten</button></div>
+  </section>
+
+  <!-- Gruppe einrichten -->
+  <section id="groupScreen" class="hidden">
+    <div class="card center">
+      <div class="person" style="margin:0 auto"><div class="ava big" id="meAvaGroup"><span class="cam">📷</span></div><span id="meNameGroup"></span></div>
+    </div>
+    <div id="gHave" class="hidden">
+      <div class="card center">
+        <div class="modeTag">Gruppe</div>
+        <div class="codeTxt" id="gCodeShow" style="font-size:22px;margin:4px 0"></div>
+        <p class="small" style="margin:0">Alle mit diesem Link sind in der Gruppe.</p>
+      </div>
+      <button class="glow2 big" id="gStartBtn">👥 Gruppe starten</button>
+      <div class="err" id="gErr"></div>
+      <div class="row"><button id="gShareBtn">Gruppen-Link teilen</button></div>
+      <div class="row"><button id="gLeaveBtn">Andere Gruppe</button></div>
+    </div>
+    <div id="gNone" class="hidden">
+      <button class="glow2 big" id="gNewBtn">Neue Gruppe erstellen</button>
+      <div class="card">
+        <p class="center small" style="margin:0 0 8px">Oder Gruppen-Code eingeben:</p>
+        <input id="gCodeIn" class="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="CODE">
+        <button id="gJoinBtn" style="margin-top:10px">Beitreten</button>
+        <div class="err" id="gCodeErr"></div>
+      </div>
+    </div>
+    <div class="row" id="gHomeRow"><button id="gHomeBtn">Zurück</button></div>
+  </section>
+
+  <!-- Funk -->
+  <section id="radioScreen" class="hidden" style="flex:1;display:flex;flex-direction:column">
+    <div id="duoTop" class="pair" style="margin-top:4px">
+      <div class="person" id="mePerson"><div class="ava" id="meAva"></div><span id="meName"></span><span class="st on">du</span></div>
+      <div class="heart">♥</div>
+      <div class="person" id="youPerson"><div class="ava" id="youAva"></div><span id="youName"></span><span class="st" id="youSt">offline</span></div>
+    </div>
+    <div id="groupTop" class="hidden">
+      <div class="modeTag">👥 Gruppe</div>
+      <div class="crew" id="crew"></div>
+    </div>
+    <div id="incoming"></div>
+    <div id="trustBox" class="trust hidden"></div>
+    <button class="glow hidden" id="unlockBtn" style="margin-top:8px">🔊 Tippe hier, um den Ton einzuschalten</button>
+    <div id="talkWrap"><button id="talk" disabled><span class="ico">🎙️</span>Halten &amp;<br>sprechen</button></div>
+    <button id="latchBtn" class="latch" disabled>🎙️ Mikro dauerhaft an</button>
+    <button id="callBtn" class="latch call" disabled>📞 Anruf-Modus (wie Telefon)</button>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Verbinde …</span></div>
+    <p class="small center" style="margin:6px 0 12px">Bildschirm bleibt an, solange die App offen ist. · <span class="verTxt"></span></p>
+    <footer><button id="shareBtn2">Link senden</button><button id="stopBtn">Beenden</button></footer>
+  </section>
+  <input type="file" id="photoIn" accept="image/*" class="hidden">
+</main>
+<audio id="remote" class="rem" autoplay playsinline></audio>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const APP_VERSION = 8;
+  const PEOPLE = { eyad: { name: 'Eyad', idx: 1, other: 'hawlir' }, hawlir: { name: 'Hawlir', idx: 2, other: 'eyad' } };
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const PREFIX = 'eh-funk-v1-';
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+    del(k){ try { localStorage.removeItem(k); } catch(e){} }
+  };
+
+  // me: 'eyad' | 'hawlir' | 'guest'
+  let me = store.get('eh-me'), room = store.get('eh-room'), gcode = store.get('eh-group');
+  let mode = null;            // 'duo' | 'group'
+  let stream = null, track = null, wakeLock = null, talking = false, running = false;
+
+  // ---------- Allgemein ----------
+  const screens = ['whoScreen','nameScreen','codeScreen','pinScreen','homeScreen','groupScreen','radioScreen'];
+  function show(id){ screens.forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+  const isPair = () => me === 'eyad' || me === 'hawlir';
+  function you(){ return PEOPLE[me].other; }
+  function myName(){ return isPair() ? PEOPLE[me].name : (store.get('eh-name') || 'Gast'); }
+  function myPhoto(){ return store.get('eh-photo-' + me); }
+  function newCode(){ const a = new Uint32Array(10); crypto.getRandomValues(a); return Array.from(a, n => ALPHA[n % ALPHA.length]).join(''); }
+  function clean(c){ return (c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+  function hashColor(s){ let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 'c' + (h % 5); }
+
+  function paintAvaRaw(el, name, photo, cls){
+    el.className = el.className.replace(/\b(eyad|hawlir|c\d)\b/g, '').trim() + ' ' + cls;
+    el.style.backgroundImage = photo ? `url(${photo})` : '';
+    const cam = el.querySelector('.cam');
+    el.textContent = photo ? '' : (name || '?')[0].toUpperCase();
+    if (cam) el.appendChild(cam);
+  }
+  function clsFor(name){ const k = (name||'').toLowerCase(); return PEOPLE[k] ? k : hashColor(name || '?'); }
+  function paintMine(el){ paintAvaRaw(el, myName(), myPhoto(), isPair() ? me : hashColor(myName())); }
+
+  function paintHome(){
+    $('tagline').textContent = 'Hallo ' + myName() + ' ♥';
+    paintMine($('meAvaGroup')); $('meNameGroup').textContent = myName();
+    if (!isPair()) return;
+    paintMine($('meAvaHome')); paintMine($('meAva'));
+    const y = you();
+    paintAvaRaw($('youAvaHome'), PEOPLE[y].name, store.get('eh-photo-' + y), y);
+    paintAvaRaw($('youAva'), PEOPLE[y].name, store.get('eh-photo-' + y), y);
+    $('meNameHome').textContent = $('meName').textContent = PEOPLE[me].name;
+    $('youNameHome').textContent = $('youName').textContent = $('duoName').textContent = PEOPLE[y].name;
+    $('shareRow').classList.toggle('hidden', me !== 'eyad');
+  }
+
+  function route(){
+    if (!me) return show('whoScreen');
+    if (me === 'guest' && !store.get('eh-name')) return show('nameScreen');
+    paintHome();
+    if (me === 'guest') return openGroupScreen();
+    show('homeScreen');
+  }
+
+  function openGroupScreen(){
+    paintHome();
+    $('gHave').classList.toggle('hidden', !gcode);
+    $('gNone').classList.toggle('hidden', !!gcode);
+    $('gCodeShow').textContent = gcode || '';
+    $('gHomeRow').classList.toggle('hidden', !isPair());
+    show('groupScreen');
+  }
+
+  async function shareUrl(url, text){
+    if (navigator.share) { try { await navigator.share({ title: 'Eyad & Hawlir', text, url }); return; } catch(e){ if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); alert('Link kopiert ♥\n' + url); } catch(e){ prompt('Link kopieren:', url); }
+  }
+  const base = () => location.origin + location.pathname;
+  const duoLink = () => base() + '#k=' + room + '&w=hawlir';
+  const groupLink = () => base() + '#g=' + gcode;
+
+  // ---------- Foto ----------
+  function pickPhoto(){ $('photoIn').click(); }
+  $('photoIn').onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+      const k = Math.max(s / img.width, s / img.height), w = img.width * k, h = img.height * k;
+      c.getContext('2d').drawImage(img, (s - w) / 2, (s - h) / 2, w, h);
+      const data = c.toDataURL('image/jpeg', 0.8);
+      store.set('eh-photo-' + me, data); URL.revokeObjectURL(url); paintHome();
+      broadcast({ t: 'hello', v: APP_VERSION, name: myName(), photo: data });
+      if (mode === 'group') renderCrew();
+    };
+    img.src = url; e.target.value = '';
+  };
+
+  // ---------- Ton ----------
+  let actx = null;
+  function beep(freq, dur){
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08, actx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (dur || 0.08) + 0.02);
+    } catch(e){}
+  }
+  function remotes(){ return [...document.querySelectorAll('audio.rem')]; }
+  function playAll(){
+    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+    remotes().forEach(a => {
+      if (!a.srcObject) return;
+      a.muted = talking || duoLocked(); a.volume = 1;
+      const p = a.play();
+      if (p && p.then) p.then(() => { if (remotes().every(x => !x.srcObject || !x.paused)) $('unlockBtn').classList.add('hidden'); })
+                       .catch(() => $('unlockBtn').classList.remove('hidden'));
+    });
+  }
+  function setRemoteMuted(m){ remotes().forEach(a => { a.muted = m || duoLocked(); }); }
+  // Zu zweit: Ton und Mikro erst, wenn das Handy des Partners geprüft ist
+  function duoLocked(){ return mode === 'duo' && !D.ok(); }
+  // Geheimer PIN: Eyad und Hawlir haben denselben PIN. Er wird nie verschickt, nur ein Prüf-Wert.
+  function rnd(){ const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  async function proof(role, nonce){
+    const txt = 'es|' + room + '|' + role + '|' + nonce + '|' + (store.get('eh-pin') || '');
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function showTrust(html){ const box = $('trustBox'); box.className = 'trust warn'; box.innerHTML = html; box.classList.remove('hidden'); }
+  function hideTrust(){ $('trustBox').classList.add('hidden'); $('trustBox').innerHTML = ''; }
+  // iOS hält Ton manchmal still an (z. B. wenn das Mikrofon an/aus geht): sofort wieder starten
+  function guardAudio(a){
+    if (a._guarded) return; a._guarded = true;
+    a.addEventListener('pause', () => { if (running && a.srcObject) setTimeout(playAll, 250); });
+    a.addEventListener('emptied', () => { if (running && a.srcObject) setTimeout(playAll, 250); });
+  }
+  function watchStream(s){
+    s.getAudioTracks().forEach(tr => { tr.addEventListener('unmute', () => playAll()); });
+  }
+  function anyPaused(){ return remotes().some(a => a.srcObject && a.paused); }
+
+  function setStatus(state, text){
+    $('dot').className = 'dot' + (state === 'on' ? ' on' : state === 'off' ? ' off' : '');
+    $('statusText').textContent = text;
+    connected = state === 'on'; renderTalkBtn(); renderCall();
+    if (mode === 'duo') { $('youSt').textContent = state === 'on' ? 'online ✅' : 'offline'; $('youSt').classList.toggle('on', state === 'on'); }
+  }
+
+  // ---------- Mikrofon-Sperre: nur eine Person spricht ----------
+  // Wer spricht, sendet alle 2 s ein Lebenszeichen. Ohne Lebenszeichen (6 s) wird die Sperre frei.
+  // Drücken zwei gleichzeitig: Wer früher gedrückt hat (Zeit + Name), gewinnt. Beide Seiten rechnen gleich.
+  let connected = false, myTalkTs = 0, heartbeat = null;
+  const TALK_TIMEOUT = 6000;
+  function myKey(){ return mode === 'group' ? G.id() : me; }
+  function othersTalking(){ return mode === 'duo' ? D.talkers() : mode === 'group' ? G.talkers() : []; }
+  // Dauer-Mikro: einmal tippen = an, nochmal tippen = aus
+  let latched = false;
+  function setLatch(on){
+    latched = on;
+    const l = $('latchBtn');
+    l.classList.toggle('on', on);
+    l.textContent = on ? '🔴 Mikro ist AN – tippen für Aus' : '🎙️ Mikro dauerhaft an';
+    if (on) $('talk').innerHTML = '<span class="ico">🎙️</span>Mikro an<br><small>(tippen = aus)</small>';
+  }
+  // Anruf-Modus: Mikro offen, Ton an, keine Sperre – wie ein Telefonat
+  let callOn = false, callBeat = null;
+  const callers = new Map(); // Name -> zuletzt gesehen
+  function callMsg(on){ return { t: 'call', on, name: myName() }; }
+  function setCall(on){
+    if (on === callOn) return;
+    if (on && talking) stopTalk();
+    callOn = on;
+    if (track) track.enabled = on;
+    setRemoteMuted(false);
+    clearInterval(callBeat);
+    broadcast(callMsg(on));
+    if (on) callBeat = setInterval(() => { if (callOn) broadcast(callMsg(true)); }, 3000);
+    beep(on ? 660 : 440, 0.08); if (on) setTimeout(() => beep(880, 0.08), 110);
+    renderCall(); renderTalkBtn();
+    if (anyPaused()) playAll();
+  }
+  function onRemoteCall(d, name){
+    const was = callers.has(name);
+    if (d.on) callers.set(name, Date.now()); else callers.delete(name);
+    if (d.on && !was && !callOn) { beep(880, 0.1); setTimeout(() => beep(990, 0.1), 140); }
+    renderCall();
+  }
+  function renderCall(){
+    for (const [n, ts] of callers) if (Date.now() - ts > 8000) callers.delete(n);
+    const c = $('callBtn'), names = [...callers.keys()];
+    c.classList.toggle('on', callOn);
+    c.classList.toggle('ring', !callOn && names.length > 0);
+    c.disabled = (!connected && !callOn) || duoLocked();
+    if (callOn) c.textContent = names.length ? '📞 Im Anruf mit ' + names.join(', ') + ' – tippen = Auflegen' : '📞 Anruf an – warte auf andere … (tippen = Aus)';
+    else c.textContent = names.length ? '📞 ' + names.join(', ') + ' ruft an – tippen = Annehmen' : '📞 Anruf-Modus (wie Telefon)';
+  }
+  function renderTalkBtn(){
+    const b = $('talk'), others = othersTalking();
+    if (duoLocked()) {
+      b.disabled = true; b.classList.remove('active');
+      b.innerHTML = '<span class="ico">🔐</span>Prüfe<br>Handy …';
+      remotes().forEach(a => { a.muted = true; });
+      $('latchBtn').disabled = true; return;
+    }
+    if (callOn) {
+      b.disabled = true; b.classList.remove('locked', 'active');
+      b.innerHTML = '<span class="ico">📞</span>Anruf<br>läuft';
+      $('latchBtn').disabled = true; return;
+    }
+    if (talking) { $('latchBtn').disabled = false; return; }
+    if (others.length) {
+      b.disabled = true; b.classList.add('locked');
+      b.innerHTML = '<span class="ico">🔒</span>' + escapeHtml(others[0]) + '<br>spricht …';
+    } else {
+      b.disabled = !connected; b.classList.remove('locked');
+      b.innerHTML = '<span class="ico">🎙️</span>Halten &amp;<br>sprechen';
+    }
+    $('latchBtn').disabled = b.disabled;
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+  // true, wenn die andere Person den Vorrang hat
+  function theyWin(ts, by){ return ts < myTalkTs || (ts === myTalkTs && String(by) < String(myKey())); }
+  function talkMsg(on){ return { t: 'talk', on, ts: myTalkTs, by: myKey() }; }
+  // Wird bei jeder eingehenden "talk"-Nachricht aufgerufen
+  function onRemoteTalk(d, name){
+    if (d.on && talking && typeof d.ts === 'number' && theyWin(d.ts, d.by)) {
+      stopTalk(); $('incoming').textContent = name + ' war schneller …'; beep(300, 0.15);
+    }
+    renderTalkBtn();
+  }
+  setInterval(() => { if (running) { D.expire(); G.expire(); if (callers.size) renderCall(); if (anyPaused()) playAll(); } }, 1000);
+
+  function startTalk(){
+    if (talking || callOn || $('talk').disabled || !track) return;
+    if (othersTalking().length) { beep(300, 0.12); return; }
+    talking = true; myTalkTs = Date.now(); track.enabled = true; setRemoteMuted(true);
+    $('talk').classList.add('active'); $('talk').innerHTML = '<span class="ico">🎙️</span>Ich höre<br>dich …';
+    if (mode === 'duo') $('mePerson').classList.add('speaking'); else renderCrew();
+    broadcast(talkMsg(true)); beep(660, 0.07);
+    clearInterval(heartbeat); heartbeat = setInterval(() => { if (talking) broadcast(talkMsg(true)); }, 2000);
+  }
+  function stopTalk(){
+    if (!talking) return;
+    talking = false; setLatch(false); clearInterval(heartbeat); if (track) track.enabled = callOn; setRemoteMuted(false);
+    $('talk').classList.remove('active');
+    $('mePerson').classList.remove('speaking'); if (mode === 'group') renderCrew();
+    broadcast(talkMsg(false)); beep(440, 0.07);
+    renderTalkBtn();
+    if (anyPaused()) playAll();
+  }
+  function broadcast(m){ if (mode === 'duo') D.send(m); else if (mode === 'group') G.sendAll(m); }
+
+  async function keepAwake(){ try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wakeLock = await navigator.wakeLock.request('screen'); } catch(e){} }
+
+  async function getMic(errEl){
+    errEl.textContent = '';
+    if (!window.Peer) { errEl.textContent = 'Kein Internet oder Programm-Teil fehlt. Bitte neu laden.'; return false; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch(e){ errEl.textContent = 'Kein Mikrofon. Bitte das Mikrofon für Safari erlauben.'; return false; }
+    track = stream.getAudioTracks()[0]; track.enabled = false;
+    beep(523, 0.06); setTimeout(() => beep(784, 0.1), 90);
+    $('remote').play().catch(() => {});
+    return true;
+  }
+
+  async function startMode(m, errEl){
+    if (!(await getMic(errEl))) return;
+    mode = m; running = true; talking = false;
+    $('duoTop').classList.toggle('hidden', m !== 'duo');
+    $('groupTop').classList.toggle('hidden', m !== 'group');
+    $('incoming').textContent = ''; $('unlockBtn').classList.add('hidden');
+    show('radioScreen'); setStatus('wait', 'Verbinde …'); keepAwake();
+    if (m === 'duo') D.start(); else G.start();
+  }
+  function stopAll(){
+    stopTalk(); if (callOn) setCall(false); callers.clear(); running = false;
+    if (mode === 'duo') D.stop(); else if (mode === 'group') G.stop();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; track = null;
+    try { wakeLock && wakeLock.release(); } catch(e){}
+    oldPeers.clear(); $('oldWarn').classList.add('hidden');
+    const was = mode; mode = null;
+    if (was === 'group' || me === 'guest') openGroupScreen(); else route();
+  }
+
+  // ================= Zu zweit (Eyad <-> Hawlir) =================
+  const D = (() => {
+    let peer = null, call = null, conn = null, timer = null;
+    let ok = false, pending = null, pinBad = false;
+    const peerId = who => PREFIX + room + '-' + PEOPLE[who].idx;
+    const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (running && mode === 'duo') fn(); }, ms); };
+
+    function open(){
+      const p = new Peer(peerId(me), { debug: 1 }); peer = p;
+      p.on('open', () => { setStatus('wait', 'Warte auf ' + PEOPLE[you()].name + ' …'); if (me === 'hawlir') dial(); });
+      p.on('error', err => {
+        if (p !== peer) return;
+        if (err.type === 'unavailable-id') { setStatus('off', PEOPLE[me].name + ' ist schon auf einem anderen Gerät online. Neuer Versuch …'); p.destroy(); later(open, 5000); }
+        else if (err.type === 'peer-unavailable') { setStatus('wait', 'Warte auf ' + PEOPLE[you()].name + ' …'); later(dial, 3000); }
+        else if (['network','server-error','socket-error','socket-closed','disconnected'].includes(err.type)) { setStatus('off', 'Kein Internet. Neuer Versuch …'); later(restart, 4000); }
+        else console.warn(err);
+      });
+      p.on('disconnected', () => { if (p === peer && running) { try { p.reconnect(); } catch(e){ later(restart, 3000); } } });
+      // Anruf erst annehmen, wenn das Handy geprüft ist
+      p.on('call', c => {
+        if (ok && conn && conn.open && conn.peer === c.peer) answer(c);
+        else { if (pending && pending !== c) { try { pending.close(); } catch(e){} } pending = c; }
+      });
+      p.on('connection', c => wireConn(c));
+    }
+    function answer(c){ const old = call; call = c; pending = null; c.answer(stream); wireCall(c); if (old && old !== c) { try { old.close(); } catch(e){} } }
+    function nm(){ return PEOPLE[you()].name; }
+    // Ablauf: Hallo (+ Zufallszahl) -> Hawlir schickt Prüf-Wert -> Eyad prüft und antwortet mit seinem Prüf-Wert
+    async function onHello(c, d){
+      if (typeof d.n !== 'string') { setStatus('off', nm() + ' hat eine alte Version. ' + nm() + ' muss die App neu laden.'); return; }
+      c._their = d.n;
+      if (me === 'hawlir') c.send({ t: 'proof', p: await proof('hawlir', d.n) });
+      else if (c._early) onProof(c, c._early);
+    }
+    async function onProof(c, d){
+      if (me === 'eyad' && !c._their) { c._early = d; return; }
+      const good = typeof d.p === 'string' && d.p === await proof(you(), c._n);
+      if (!good) { try { c.send({ t: 'nope' }); } catch(e){} reject(c); return; }
+      if (me === 'eyad') c.send({ t: 'proof', p: await proof('eyad', c._their) });
+      accept(c);
+    }
+    function wrongPin(){
+      pinBad = true; closeLinks();
+      setStatus('off', 'PIN passt nicht ⛔');
+      showTrust('⛔ Dein PIN passt nicht zu ' + escapeHtml(nm()) + '.<div class="row"><button id="pinFix">🔑 PIN neu eingeben</button></div>');
+      $('pinFix').onclick = () => { store.del('eh-pin'); stopAll(); show('pinScreen'); };
+    }
+    function accept(c){
+      if (conn && conn !== c) { try { conn.close(); } catch(e){} }
+      conn = c; ok = true; pinBad = false; hideTrust();
+      try { c.send({ t: 'photo', photo: myPhoto() }); } catch(e){}
+      if (pending && pending.peer === c.peer) answer(pending);
+      if (call && call.open) setStatus('on', 'Verbunden mit ' + nm() + ' ✅');
+      renderTalkBtn(); renderCall(); playAll();
+    }
+    function reject(c){
+      setTimeout(() => { try { c.close(); } catch(e){} }, 300);
+      if (pending && pending.peer === c.peer) { try { pending.close(); } catch(e){} pending = null; }
+      if (me === 'hawlir') { try { call && call.close(); } catch(e){} call = null; }
+      showTrust('⛔ Fremdes Handy blockiert (falscher PIN).<small>Es kann dich nicht hören.</small>');
+      setStatus('off', 'Fremdes Handy blockiert ⛔');
+    }
+    function restart(){ closeLinks(); if (peer) { try { peer.destroy(); } catch(e){} } open(); }
+    function dial(){
+      if (!running || mode !== 'duo' || !peer || peer.destroyed || me !== 'hawlir' || pinBad) return;
+      if (call && call.open) return;
+      const oc = call, on = conn;
+      ok = false;
+      conn = peer.connect(peerId(you()), { reliable: true }); wireConn(conn);
+      call = peer.call(peerId(you()), stream); wireCall(call);
+      try { oc && oc.close(); } catch(e){} try { on && on.close(); } catch(e){}
+      later(() => { if (!(call && call.open)) dial(); }, 10000);
+    }
+    function wireCall(c){
+      c.on('stream', remote => {
+        const a = $('remote'); guardAudio(a); watchStream(remote);
+        if (a.srcObject !== remote) a.srcObject = remote;
+        playAll(); if (ok) setStatus('on', 'Verbunden mit ' + nm() + ' ✅'); else setStatus('wait', 'Prüfe Handy von ' + nm() + ' …');
+      });
+      c.on('close', () => lost(c)); c.on('error', () => lost(c));
+      // Kurze Netz-Wackler ("disconnected") erholen sich oft von allein: 8 s warten statt sofort neu verbinden
+      const pc = c.peerConnection; let wobble = null;
+      if (pc) pc.addEventListener('iceconnectionstatechange', () => {
+        const s = pc.iceConnectionState;
+        if (s === 'failed' || s === 'closed') { clearTimeout(wobble); lost(c); }
+        else if (s === 'disconnected') { clearTimeout(wobble); wobble = setTimeout(() => { if (['disconnected','failed'].includes(pc.iceConnectionState)) lost(c); }, 8000); }
+        else if (s === 'connected' || s === 'completed') { clearTimeout(wobble); playAll(); }
+      });
+    }
+    function wireConn(c){
+      c._n = rnd();
+      c.on('open', () => c.send({ t: 'hello', v: APP_VERSION, name: myName(), n: c._n }));
+      c.on('data', d => {
+        if (!d) return;
+        if (d.t === 'hello') { peerVersion(nm(), d.v); onHello(c, d); return; }
+        if (d.t === 'proof') { onProof(c, d); return; }
+        if (d.t === 'nope') { if (me === 'hawlir') wrongPin(); return; }
+        if (c !== conn || !ok) return;   // ungeprüft: alles ignorieren
+        if (d.t === 'talk') { onRemoteTalk(d, nm()); talkingIn(d.on); }
+        if (d.t === 'call') onRemoteCall(d, nm());
+        if (d.t === 'photo' && typeof d.photo === 'string' && d.photo.startsWith('data:image/') && d.photo.length < 400000) { store.set('eh-photo-' + you(), d.photo); paintHome(); }
+      });
+      c.on('close', () => { if (conn === c) { conn = null; ok = false; talkingIn(false); renderTalkBtn(); renderCall(); } });
+    }
+    let pTalking = false, pSeen = 0;
+    function talkingIn(on){
+      const was = pTalking; pTalking = !!on; if (on) pSeen = Date.now();
+      $('youPerson').classList.toggle('speaking', pTalking);
+      $('incoming').textContent = pTalking ? PEOPLE[you()].name + ' spricht …' : '';
+      if (pTalking && !was) { beep(880, 0.09); if (anyPaused()) playAll(); }
+      renderTalkBtn();
+    }
+    function lost(c){
+      if (c !== call) return;
+      call = null; talkingIn(false); if (talking) stopTalk(); if (callOn) setCall(false);
+      if (!running) return;
+      setStatus('wait', 'Verbindung weg. Warte auf ' + PEOPLE[you()].name + ' …');
+      if (me === 'hawlir') later(dial, 2000);
+    }
+    function closeLinks(){ try { call && call.close(); } catch(e){} try { conn && conn.close(); } catch(e){} call = null; conn = null; }
+    return {
+      start(){ paintHome(); open(); },
+      stop(){ clearTimeout(timer); talkingIn(false); closeLinks(); ok = false; pinBad = false; hideTrust(); try { pending && pending.close(); } catch(e){} pending = null; if (peer) { try { peer.destroy(); } catch(e){} peer = null; } $('remote').srcObject = null; },
+      send(m){ try { if (ok && conn && conn.open) conn.send(m); } catch(e){} },
+      ok(){ return ok; },
+      talkers(){ return pTalking ? [PEOPLE[you()].name] : []; },
+      expire(){ if (pTalking && Date.now() - pSeen > TALK_TIMEOUT) talkingIn(false); },
+      wake(){ if (!peer || peer.destroyed || peer.disconnected) restart(); else if (me === 'hawlir' && !(call && call.open)) dial(); }
+    };
+  })();
+
+  // ================= Gruppe =================
+  // Ein Gerät ist "Zentrale" (erste freie Hub-ID) und verteilt die Teilnehmerliste.
+  // Alle verbinden sich direkt miteinander (Mesh). Fällt die Zentrale weg, übernimmt ein anderes Gerät.
+  const G = (() => {
+    let peer = null, myId = null, isHub = false, timer = null;
+    const members = new Map(); // id -> {name, photo, conn, call, audio, talking}
+    const hubId = () => PREFIX + 'g-' + gcode + '-hub';
+    const memberId = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return PREFIX + 'g-' + gcode + '-m' + a[0].toString(36) + a[1].toString(36); };
+    const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (running && mode === 'group') fn(); }, ms); };
+
+    function m(id){
+      if (!members.has(id)) members.set(id, { name: '…', photo: null, conn: null, call: null, audio: null, talking: false });
+      return members.get(id);
+    }
+    function online(){ return [...members.values()].filter(x => x.conn && x.conn.open); }
+
+    function claim(){
+      isHub = false; myId = hubId();
+      const p = new Peer(myId, { debug: 1 }); peer = p;
+      p.on('open', () => { isHub = true; updateStatus(); });
+      wire(p, true);
+    }
+    function joinAsMember(){
+      myId = memberId(); isHub = false;
+      const p = new Peer(myId, { debug: 1 }); peer = p;
+      p.on('open', () => { link(hubId()); updateStatus(); });
+      wire(p, false);
+    }
+    function wire(p, tryingHub){
+      p.on('error', err => {
+        if (p !== peer) return;
+        if (err.type === 'unavailable-id' && tryingHub) { p.destroy(); joinAsMember(); }
+        else if (err.type === 'peer-unavailable') {
+          if ((err.message || '').includes(hubId())) later(restart, 1500 + Math.random() * 2500); // Zentrale fehlt: selbst übernehmen
+        }
+        else if (['network','server-error','socket-error','socket-closed','disconnected'].includes(err.type)) { setStatus('off', 'Kein Internet. Neuer Versuch …'); later(restart, 4000); }
+        else if (err.type === 'unavailable-id') later(restart, 3000);
+        else console.warn(err);
+      });
+      p.on('disconnected', () => { if (p === peer && running) { try { p.reconnect(); } catch(e){ later(restart, 3000); } } });
+      p.on('connection', c => { const x = m(c.peer), old = x.conn; x.conn = c; wireConn(c); if (old && old !== c) { try { old.close(); } catch(e){} } });
+      p.on('call', c => { const x = m(c.peer), old = x.call; x.call = c; c.answer(stream); wireCall(c); if (old && old !== c) { try { old.close(); } catch(e){} } });
+    }
+
+    function link(id){
+      if (!peer || peer.destroyed || id === myId) return;
+      const x = m(id);
+      if (x.conn && (x.conn.open || Date.now() - (x.dialed || 0) < 8000)) return;
+      x.dialed = Date.now();
+      const c = peer.connect(id, { reliable: true }); x.conn = c; wireConn(c);
+      const k = peer.call(id, stream); x.call = k; wireCall(k);
+    }
+    function shouldDial(id){ return id === hubId() || (!isHub && id !== hubId() && myId < id); }
+
+    function wireConn(c){
+      c.on('open', () => { c.send({ t: 'hello', v: APP_VERSION, name: myName(), photo: myPhoto() }); if (isHub) sendRoster(); updateStatus(); });
+      c.on('data', d => {
+        if (!d) return;
+        const x = m(c.peer);
+        if (d.t === 'hello') {
+          x.name = (typeof d.name === 'string' && d.name.trim()) ? d.name.trim().slice(0, 16) : 'Gast';
+          peerVersion(x.name, d.v);
+          if (typeof d.photo === 'string' && d.photo.startsWith('data:image/') && d.photo.length < 400000) x.photo = d.photo;
+          renderCrew(); updateStatus();
+        } else if (d.t === 'talk') {
+          onRemoteTalk(d, x.name);
+          const was = x.talking; x.talking = !!d.on; if (d.on) x.seen = Date.now();
+          renderCrew(); showIncoming(); renderTalkBtn();
+          if (d.on && !was) { beep(880, 0.09); if (anyPaused()) playAll(); }
+        } else if (d.t === 'call') {
+          onRemoteCall(d, x.name);
+        } else if (d.t === 'roster' && Array.isArray(d.ids)) {
+          d.ids.forEach(id => { if (typeof id === 'string' && id !== myId && shouldDial(id)) link(id); });
+        }
+      });
+      c.on('close', () => drop(c.peer, c));
+      c.on('error', () => drop(c.peer, c));
+    }
+    function wireCall(k){
+      k.on('stream', remote => {
+        const x = m(k.peer);
+        if (!x.audio) { x.audio = document.createElement('audio'); x.audio.className = 'rem'; x.audio.autoplay = true; x.audio.setAttribute('playsinline', ''); document.body.appendChild(x.audio); }
+        guardAudio(x.audio); watchStream(remote);
+        x.audio.srcObject = remote; playAll(); updateStatus();
+      });
+    }
+    function drop(id, c){
+      const x = members.get(id); if (!x || x.conn !== c) return;
+      if (oldPeers.delete(x.name) && !oldPeers.size) $('oldWarn').classList.add('hidden');
+      try { x.call && x.call.close(); } catch(e){}
+      if (x.audio) { x.audio.srcObject = null; x.audio.remove(); }
+      members.delete(id); renderCrew(); showIncoming(); updateStatus(); renderTalkBtn();
+      if (isHub) sendRoster();
+      if (id === hubId() && running) later(restart, 800 + Math.random() * 2200); // Zentrale weg: neu verteilen
+    }
+    function sendRoster(){
+      const ids = [myId, ...online().map(x => x.conn.peer)];
+      online().forEach(x => { try { x.conn.send({ t: 'roster', ids }); } catch(e){} });
+    }
+    function showIncoming(){
+      const t = [...members.values()].filter(x => x.talking).map(x => x.name);
+      $('incoming').textContent = t.length ? t.join(', ') + ' spricht …' : '';
+    }
+    function updateStatus(){
+      if (!running || mode !== 'group') return;
+      const n = online().length;
+      if (n > 0) setStatus('on', (n + 1) + ' in der Gruppe online');
+      else setStatus('wait', 'Warte auf andere in der Gruppe …');
+    }
+    function closeAll(){
+      members.forEach(x => { try { x.conn && x.conn.close(); } catch(e){} try { x.call && x.call.close(); } catch(e){} if (x.audio) { x.audio.srcObject = null; x.audio.remove(); } });
+      members.clear();
+    }
+    function restart(){ closeAll(); renderCrew(); if (peer) { try { peer.destroy(); } catch(e){} } claim(); }
+
+    return {
+      start(){ members.clear(); renderCrew(); claim(); },
+      stop(){ clearTimeout(timer); closeAll(); if (peer) { try { peer.destroy(); } catch(e){} peer = null; } $('incoming').textContent = ''; },
+      sendAll(msg){ online().forEach(x => { try { x.conn.send(msg); } catch(e){} }); },
+      id(){ return myId; },
+      talkers(){ return online().filter(x => x.talking).map(x => x.name); },
+      expire(){
+        let changed = false;
+        members.forEach(x => { if (x.talking && Date.now() - (x.seen || 0) > TALK_TIMEOUT) { x.talking = false; changed = true; } });
+        if (changed) { renderCrew(); showIncoming(); renderTalkBtn(); }
+      },
+      list(){ return online(); },
+      wake(){ if (!peer || peer.destroyed || peer.disconnected) restart(); }
+    };
+  })();
+
+  function renderCrew(){
+    const box = $('crew'); box.innerHTML = '';
+    const add = (name, photo, speaking, label, on) => {
+      const p = document.createElement('div'); p.className = 'person' + (speaking ? ' speaking' : '');
+      const a = document.createElement('div'); a.className = 'ava sm';
+      paintAvaRaw(a, name, photo, clsFor(name));
+      const n = document.createElement('span'); n.className = 'nm'; n.textContent = name;
+      const s = document.createElement('span'); s.className = 'st' + (on ? ' on' : ''); s.textContent = label;
+      p.append(a, n, s); box.appendChild(p);
+    };
+    add(myName(), myPhoto(), talking, 'du', true);
+    G.list().forEach(x => add(x.name, x.photo, x.talking, 'online', true));
+  }
+
+  // ---------- Version ----------
+  document.querySelectorAll('.verTxt').forEach(e => { e.textContent = 'Version ' + APP_VERSION; });
+  const oldPeers = new Set();
+  // Gegenüber meldet seine Version im "hello". Fehlt sie oder ist sie älter: Hinweis zeigen.
+  function peerVersion(name, v){
+    if (typeof v === 'number' && v >= APP_VERSION) oldPeers.delete(name); else oldPeers.add(name);
+    const el = $('oldWarn');
+    if (oldPeers.size) { el.textContent = '⚠️ ' + [...oldPeers].join(', ') + ' hat eine alte Version. Bitte App ganz schließen und neu öffnen.'; el.classList.remove('hidden'); }
+    else el.classList.add('hidden');
+  }
+  async function checkUpdate(){
+    try {
+      const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+      const m = (await r.text()).match(/APP_VERSION = (\d+)/);
+      if (m && +m[1] > APP_VERSION) $('updateBtn').classList.remove('hidden');
+    } catch(e){}
+  }
+  $('updateBtn').onclick = () => { location.replace(location.pathname + '?v=' + Date.now()); };
+  checkUpdate(); setInterval(checkUpdate, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+
+  // ---------- Bedienung ----------
+  $('unlockBtn').onclick = playAll;
+  document.addEventListener('pointerdown', () => { if (running && anyPaused()) playAll(); }, true);
+  const t = $('talk');
+  t.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (latched) { stopTalk(); return; }
+    try { t.setPointerCapture(e.pointerId); } catch(_){}
+    startTalk();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => t.addEventListener(ev, () => { if (!latched) stopTalk(); }));
+  $('latchBtn').addEventListener('click', () => {
+    if (talking) { stopTalk(); return; }
+    startTalk(); if (talking) setLatch(true);
+  });
+  $('callBtn').addEventListener('click', () => setCall(!callOn));
+  t.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && running && !e.repeat) { e.preventDefault(); startTalk(); } });
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && !latched) stopTalk(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (running) { keepAwake(); (mode === 'duo' ? D : G).wake(); } }
+    else stopTalk();
+  });
+
+  $('beEyad').onclick = () => { me = 'eyad'; store.set('eh-me', me); route(); };
+  $('beHawlir').onclick = () => { me = 'hawlir'; store.set('eh-me', me); route(); };
+  $('beGuest').onclick = () => { me = 'guest'; store.set('eh-me', me); route(); };
+  $('nameOk').onclick = () => {
+    const n = $('nameIn').value.trim().slice(0, 16);
+    if (n.length < 2) { $('nameErr').textContent = 'Bitte deinen Namen eingeben.'; return; }
+    store.set('eh-name', n); route();
+  };
+  $('nameIn').oninput = () => { $('nameErr').textContent = ''; };
+  $('nameBack').onclick = () => { me = null; store.del('eh-me'); route(); };
+  $('codeBack').onclick = () => { me = null; store.del('eh-me'); route(); };
+  $('joinBtn').onclick = () => {
+    const c = clean($('codeIn').value);
+    if (c.length < 6) { $('codeErr').textContent = 'Code zu kurz.'; return; }
+    room = c; store.set('eh-room', room); route();
+  };
+  $('codeIn').oninput = () => { $('codeErr').textContent = ''; };
+
+  $('meAvaHome').onclick = pickPhoto; $('meAvaGroup').onclick = pickPhoto;
+  $('duoBtn').onclick = () => {
+    if (!room) { if (me === 'eyad') { room = newCode(); store.set('eh-room', room); } else return show('codeScreen'); }
+    if (!store.get('eh-pin')) return show('pinScreen');
+    startMode('duo', $('homeErr'));
+  };
+  $('pinOk').onclick = () => {
+    const v = $('pinIn').value.replace(/\D/g, '');
+    if (v.length < 4) { $('pinErr').textContent = 'Mindestens 4 Zahlen.'; return; }
+    store.set('eh-pin', v); $('pinIn').value = ''; $('pinErr').textContent = '';
+    show('homeScreen'); startMode('duo', $('homeErr'));
+  };
+  $('pinIn').oninput = () => { $('pinErr').textContent = ''; };
+  $('pinBack').onclick = route;
+  $('pinChange').onclick = () => { $('pinIn').value = ''; show('pinScreen'); };
+  $('groupBtn').onclick = openGroupScreen;
+  $('gHomeBtn').onclick = route;
+  $('gNewBtn').onclick = () => { gcode = newCode(); store.set('eh-group', gcode); openGroupScreen(); };
+  $('gJoinBtn').onclick = () => {
+    const c = clean($('gCodeIn').value);
+    if (c.length < 6) { $('gCodeErr').textContent = 'Code zu kurz.'; return; }
+    gcode = c; store.set('eh-group', gcode); openGroupScreen();
+  };
+  $('gCodeIn').oninput = () => { $('gCodeErr').textContent = ''; };
+  $('gLeaveBtn').onclick = () => { gcode = null; store.del('eh-group'); openGroupScreen(); };
+  $('gStartBtn').onclick = () => { if (gcode) startMode('group', $('gErr')); else openGroupScreen(); };
+  $('gShareBtn').onclick = () => shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:');
+  $('stopBtn').onclick = stopAll;
+  $('shareBtn').onclick = () => { if (!room) { room = newCode(); store.set('eh-room', room); } shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari:'); };
+  $('shareBtn2').onclick = () => mode === 'group' ? shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:') : shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari:');
+  $('resetBtn').onclick = () => {
+    if (!confirm('Wirklich neu einrichten?')) return;
+    ['eh-me','eh-room','eh-group','eh-name','eh-pin'].forEach(store.del); me = null; room = null; gcode = null;
+    history.replaceState(null, '', location.pathname); route();
+  };
+
+  // ---------- Start (auch wenn ein Link geöffnet wird, während die App schon offen ist) ----------
+  function fromLink(){
+    const h = new URLSearchParams(location.hash.slice(1));
+    const linkCode = clean(h.get('k')), linkGroup = clean(h.get('g'));
+    let goGroup = false;
+    if (linkCode.length >= 6) {
+      room = linkCode; store.set('eh-room', room);
+      const w = h.get('w');
+      if (w && PEOPLE[w] && !me) { me = w; store.set('eh-me', me); }
+    }
+    if (linkGroup.length >= 6) { gcode = linkGroup; store.set('eh-group', gcode); goGroup = true; }
+    if (linkCode || linkGroup) history.replaceState(null, '', location.pathname);
+    if (running) return;
+    if (goGroup && me && (me !== 'guest' || store.get('eh-name'))) openGroupScreen(); else route();
+  }
+  window.addEventListener('hashchange', fromLink);
+  fromLink();
+})();
+</script>
+</body>
+</html>
