@@ -18,7 +18,7 @@
 :root{
   --bg:#0b0614;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
   --text:#f6f0ff;--muted:#b9a9d6;--pink:#ff3fa4;--violet:#8b5cff;--cyan:#38e1ff;--lime:#b6ff5c;--amber:#ffb84d;
-  --ok:#3df5a6;--warn:#ffc04d;--bad:#ff5d6c;
+  --ok:#3df5a6;--warn:#ffc04d;--bad:#ff5d6c;--g1:#3a1470;--g2:#5a0f45;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -31,8 +31,8 @@ body{
     radial-gradient(1px 1px at 30% 62%,#fff5 50%,transparent 51%),
     radial-gradient(1.5px 1.5px at 55% 85%,#fff7 50%,transparent 51%),
     radial-gradient(1px 1px at 8% 90%,#fff6 50%,transparent 51%),
-    radial-gradient(120% 70% at 50% -10%,#3a1470 0%,transparent 60%),
-    radial-gradient(90% 60% at 50% 115%,#5a0f45 0%,transparent 60%),
+    radial-gradient(120% 70% at 50% -10%,var(--g1) 0%,transparent 60%),
+    radial-gradient(90% 60% at 50% 115%,var(--g2) 0%,transparent 60%),
     var(--bg);
   background-attachment:fixed;
   padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
@@ -87,8 +87,8 @@ input.code{text-transform:uppercase;letter-spacing:3px}
 #incoming{text-align:center;font-weight:800;font-size:22px;min-height:34px;margin-top:8px;color:var(--pink);text-shadow:0 0 14px var(--pink)}
 #talkWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:250px}
 #talk{width:min(64vw,250px);height:min(64vw,250px);border-radius:50%;border:0;font-size:20px;font-weight:800;line-height:1.3;color:#fff;
-  background:radial-gradient(circle at 35% 30%,#b18cff,var(--violet) 45%,#4b1fa8);
-  box-shadow:0 0 0 6px rgba(139,92,255,.25),0 0 0 14px rgba(139,92,255,.12),0 0 60px rgba(139,92,255,.7);
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--violet) 50%,#fff),var(--violet) 45%,color-mix(in srgb,var(--violet) 55%,#000));
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--violet) 25%,transparent),0 0 0 14px color-mix(in srgb,var(--violet) 12%,transparent),0 0 60px color-mix(in srgb,var(--violet) 70%,transparent);
   touch-action:none;transition:transform .1s,background .2s,box-shadow .2s}
 #talk.active{transform:scale(.95);background:radial-gradient(circle at 35% 30%,#ff9ad0,var(--pink) 45%,#a3125f);
   box-shadow:0 0 0 8px rgba(255,63,164,.35),0 0 0 22px rgba(255,63,164,.14),0 0 90px rgba(255,63,164,.9)}
@@ -109,6 +109,28 @@ input.code{text-transform:uppercase;letter-spacing:3px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn)}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)} .dot.off{background:var(--bad);box-shadow:0 0 8px var(--bad)}
 footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
+.tools{display:flex;gap:8px;margin:0 0 12px}
+.tools button,.seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:24px;position:relative;border-radius:16px}
+.tools small,.seg small{font-size:11px;font-weight:700;color:var(--muted)}
+.badge{position:absolute;top:4px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;line-height:20px;padding:0 5px}
+.sheetBg{position:fixed;inset:0;background:#0008;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:460px;margin:0 auto;max-height:80vh;overflow:auto;z-index:21;
+  background:#150b26f2;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000a}
+.sheetT{font-weight:800;margin:6px 0 10px;text-align:center}
+.emoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.emoGrid button{font-size:36px;padding:12px 0}
+.seg{display:flex;gap:8px;margin-bottom:8px}
+.seg button.sel,#boostBtn.sel{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 22%,transparent)}
+.sw{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent!important;padding:0!important}
+.sw.sel{border-color:#fff!important}
+#recBtn.on{background:linear-gradient(90deg,#ff4d6d,#ff7a59);animation:pulse 1.2s ease-in-out infinite}
+.msgList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.msg{text-align:left;font-size:15px;padding:12px 14px} .msg.new{border-color:var(--pink);font-weight:800}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#1d0f33f5;border:1px solid var(--pink);
+  color:#fff;font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 0 30px color-mix(in srgb,var(--pink) 50%,transparent);max-width:92vw;text-align:center}
+.fly{position:fixed;bottom:22%;font-size:96px;z-index:35;pointer-events:none;text-align:center;transform:translateX(-50%);animation:fly 2.5s ease-out forwards}
+.fly small{display:block;font-size:14px;font-weight:800;color:#fff;text-shadow:0 0 8px #000}
+@keyframes fly{0%{opacity:0;transform:translate(-50%,40px) scale(.4)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-320px) scale(1)}}
 </style>
 </head>
 <body>
@@ -227,6 +249,12 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     <div id="talkWrap"><button id="talk" disabled><span class="ico">🎙️</span>Halten &amp;<br>sprechen</button></div>
     <button id="latchBtn" class="latch" disabled>🎙️ Mikro dauerhaft an</button>
     <button id="callBtn" class="latch call" disabled>📞 Anruf-Modus (wie Telefon)</button>
+    <div class="tools">
+      <button id="tEmo">😀<small>Emoji</small></button>
+      <button id="tKnock">🚪<small>Anklopfen</small></button>
+      <button id="tMsg">🎙️<small>Nachricht</small><b id="msgBadge" class="badge hidden">0</b></button>
+      <button id="tSet">⚙️<small>Mehr</small></button>
+    </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Verbinde …</span></div>
     <p class="small center" style="margin:6px 0 12px">Bildschirm bleibt an, solange die App offen ist. · <span class="verTxt"></span><br><b id="roomTxt" style="letter-spacing:1px"></b></p>
     <footer><button id="shareBtn2">Link senden</button><button id="stopBtn">Beenden</button></footer>
@@ -234,12 +262,33 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
   <input type="file" id="photoIn" accept="image/*" class="hidden">
 </main>
 <audio id="remote" class="rem" autoplay playsinline></audio>
+<div id="toast" class="toast hidden"></div>
+<div id="sheetBg" class="sheetBg hidden"></div>
+<div id="emoSheet" class="sheet hidden">
+  <p class="sheetT">Emoji schicken</p>
+  <div class="emoGrid" id="emoGrid"></div>
+</div>
+<div id="msgSheet" class="sheet hidden">
+  <p class="sheetT">🎙️ Sprachnachrichten</p>
+  <button id="recBtn" class="glow">⏺ Sprachnachricht aufnehmen</button>
+  <button id="recCancel" class="hidden" style="margin-top:8px">✖ Abbrechen</button>
+  <p class="small center" id="outInfo" style="margin:8px 0 0"></p>
+  <div id="msgList" class="msgList"></div>
+</div>
+<div id="setSheet" class="sheet hidden">
+  <p class="sheetT">🤖 Stimme</p>
+  <div class="seg" id="voiceRow"><button data-v="normal">🙂<small>Normal</small></button><button data-v="robot">🤖<small>Roboter</small></button><button data-v="high">🐭<small>Hoch</small></button><button data-v="low">🐻<small>Tief</small></button></div>
+  <p class="sheetT">🔊 Ton</p>
+  <button id="boostBtn">🔈 Extra laut: AUS</button>
+  <p class="sheetT">🎨 Farbe</p>
+  <div class="seg" id="themeRow"></div>
+</div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 11;
+  const APP_VERSION = 12;
   const PEOPLE = { eyad: { name: 'Eyad', idx: 1, other: 'hawlir' }, hawlir: { name: 'Hawlir', idx: 2, other: 'eyad' } };
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PREFIX = 'eh-funk-v1-';
@@ -349,13 +398,13 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
     remotes().forEach(a => {
       if (!a.srcObject) return;
-      a.muted = talking || duoLocked(); a.volume = 1;
+      applyOut(a, talking || duoLocked()); a.volume = 1;
       const p = a.play();
       if (p && p.then) p.then(() => { if (remotes().every(x => !x.srcObject || !x.paused)) $('unlockBtn').classList.add('hidden'); })
                        .catch(() => $('unlockBtn').classList.remove('hidden'));
     });
   }
-  function setRemoteMuted(m){ remotes().forEach(a => { a.muted = m || duoLocked(); }); }
+  function setRemoteMuted(m){ remotes().forEach(a => applyOut(a, m || duoLocked())); }
   // Zu zweit: Ton und Mikro erst, wenn das Handy des Partners geprüft ist
   function duoLocked(){ return mode === 'duo' && !D.ok(); }
   // Geheimer PIN: Eyad und Hawlir haben denselben PIN. Er wird nie verschickt, nur ein Prüf-Wert.
@@ -438,7 +487,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     if (duoLocked()) {
       b.disabled = true; b.classList.remove('active');
       b.innerHTML = '<span class="ico">🔐</span>Warte auf<br>' + escapeHtml(PEOPLE[PEOPLE[me].other].name) + ' …';
-      remotes().forEach(a => { a.muted = true; });
+      remotes().forEach(a => applyOut(a, true));
       $('latchBtn').disabled = true; return;
     }
     if (callOn) {
@@ -497,7 +546,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch(e){ errEl.textContent = 'Kein Mikrofon. Bitte das Mikrofon für Safari erlauben.'; return false; }
-    track = stream.getAudioTracks()[0]; track.enabled = false;
+    track = rawTrack = stream.getAudioTracks()[0]; track.enabled = false;
     beep(523, 0.06); setTimeout(() => beep(784, 0.1), 90);
     $('remote').play().catch(() => {});
     return true;
@@ -512,17 +561,242 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     $('incoming').textContent = ''; $('unlockBtn').classList.add('hidden');
     show('radioScreen'); setStatus('wait', 'Verbinde …'); keepAwake();
     if (m === 'duo') D.start(); else G.start();
+    if (voice !== 'normal') setVoice(voice);
+    renderMsgs(); renderSettings();
   }
   function stopAll(){
     stopTalk(); if (callOn) setCall(false); callers.clear(); running = false;
     if (mode === 'duo') D.stop(); else if (mode === 'group') G.stop();
+    stopRec(true); openSheet(null); teardownFx();
     if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = null; track = null;
+    if (rawTrack) rawTrack.stop();
+    stream = null; track = null; rawTrack = null;
     try { wakeLock && wakeLock.release(); } catch(e){}
     oldPeers.clear(); $('oldWarn').classList.add('hidden');
     const was = mode; mode = null;
     if (was === 'group' || me === 'guest') openGroupScreen(); else route();
   }
+
+  // ================= Extras: Emoji, Anklopfen, Stimme, Extra laut, Farben, Sprachnachrichten =================
+  let rawTrack = null, voice = store.get('eh-voice') || 'normal', fx = null, boost = store.get('eh-boost') === '1';
+  function ctx(){ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume().catch(() => {}); return actx; }
+  function allPcs(){ return (mode === 'duo' ? D.pcs() : mode === 'group' ? G.pcs() : []).filter(Boolean); }
+
+  // ---- Toast + fliegende Emojis ----
+  let toastT = null;
+  function toast(txt){ const t = $('toast'); t.textContent = txt; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 4000); }
+  const EMOJIS = ['❤️','😂','😘','🔥','👍','😮','😢','🎉'];
+  function flyEmoji(e, name){
+    const d = document.createElement('div'); d.className = 'fly';
+    d.style.left = (30 + Math.random() * 40) + '%';
+    d.innerHTML = e + '<small>' + escapeHtml(name) + '</small>';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+  }
+  function sendEmoji(e){ if (!EMOJIS.includes(e)) return; broadcast({ t: 'emoji', e }); flyEmoji(e, 'du'); }
+
+  // ---- Anklopfen ----
+  let knockWait = 0;
+  function sendKnock(){
+    if (Date.now() < knockWait) return;
+    knockWait = Date.now() + 5000;
+    broadcast({ t: 'knock' }); toast('🚪 Angeklopft!'); beep(600, 0.08);
+  }
+  function knockIn(name){
+    toast('🚪 ' + name + ' klopft an!');
+    [0, 180, 600, 780].forEach((ms, i) => setTimeout(() => beep(i % 2 ? 660 : 880, 0.12), ms));
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){}
+  }
+
+  // ---- Stimme verändern ----
+  const PITCH_CODE = `class P extends AudioWorkletProcessor{
+    constructor(o){ super(); this.r = o.processorOptions.ratio; this.N = 2048; this.L = 8192; this.b = new Float32Array(this.L); this.w = 0; this.p = 0; }
+    rd(d){ let x = this.w - d; while (x < 0) x += this.L; const a = Math.floor(x), f = x - a; return this.b[a % this.L] * (1 - f) + this.b[(a + 1) % this.L] * f; }
+    process(ins, outs){
+      const i = ins[0] && ins[0][0], out = outs[0]; if (!out || !out[0]) return true;
+      for (let k = 0; k < out[0].length; k++) {
+        this.b[this.w] = i ? i[k] : 0;
+        this.p += (1 - this.r) / this.N; if (this.p >= 1) this.p -= 1; if (this.p < 0) this.p += 1;
+        const q = (this.p + 0.5) % 1, s1 = Math.sin(Math.PI * this.p), s2 = Math.sin(Math.PI * q);
+        const v = this.rd(this.p * this.N) * s1 * s1 + this.rd(q * this.N) * s2 * s2;
+        for (let c = 0; c < out.length; c++) out[c][k] = v;
+        this.w = (this.w + 1) % this.L;
+      }
+      return true;
+    }
+  }
+  registerProcessor('pitch', P);`;
+  let workletReady = null;
+  async function buildFx(kind){
+    const c = ctx(); await c.resume().catch(() => {});
+    const src = c.createMediaStreamSource(new MediaStream([rawTrack]));
+    const dest = c.createMediaStreamDestination();
+    const nodes = [src];
+    if (kind === 'robot') {
+      const g = c.createGain(); g.gain.value = 0;
+      const osc = c.createOscillator(); osc.frequency.value = 50; osc.connect(g.gain); osc.start();
+      const amp = c.createGain(); amp.gain.value = 1.8;
+      src.connect(g); g.connect(amp); amp.connect(dest); nodes.push(g, osc, amp);
+    } else {
+      workletReady = workletReady || c.audioWorklet.addModule(URL.createObjectURL(new Blob([PITCH_CODE], { type: 'application/javascript' })));
+      await workletReady;
+      const n = new AudioWorkletNode(c, 'pitch', { processorOptions: { ratio: kind === 'high' ? 1.7 : 0.68 } });
+      src.connect(n); n.connect(dest); nodes.push(n);
+    }
+    fx = { nodes, dest };
+    return dest.stream.getAudioTracks()[0];
+  }
+  function teardownFx(){
+    if (!fx) return;
+    fx.nodes.forEach(n => { try { n.disconnect(); } catch(e){} try { n.stop && n.stop(); } catch(e){} });
+    fx.dest.stream.getTracks().forEach(t => t.stop()); fx = null;
+  }
+  async function setVoice(kind){
+    voice = kind; store.set('eh-voice', kind); renderSettings();
+    if (!rawTrack) return;
+    const on = talking || callOn;
+    try {
+      const old = fx; fx = null;
+      const out = kind === 'normal' ? rawTrack : await buildFx(kind);
+      if (out !== rawTrack) rawTrack.enabled = true;
+      out.enabled = on; track = out; stream = new MediaStream([out]);
+      for (const pc of allPcs()) for (const s of pc.getSenders()) if (s.track && s.track.kind === 'audio' && s.track !== out) await s.replaceTrack(out);
+      if (out === rawTrack) rawTrack.enabled = on;
+      if (old) { const keep = fx; fx = old; teardownFx(); fx = keep; }
+    } catch(e){
+      console.warn(e); toast('Diese Stimme geht auf diesem Handy leider nicht.');
+      if (kind !== 'normal') setVoice('normal');
+    }
+  }
+
+  // ---- Extra laut (Ton über Verstärker) ----
+  function outGain(a){
+    if (!a.srcObject) return null;
+    if (a._g && a._gs === a.srcObject) return a._g;
+    try { a._src && a._src.disconnect(); } catch(e){}
+    const c = ctx(); a._src = c.createMediaStreamSource(a.srcObject); a._gs = a.srcObject;
+    a._g = c.createGain(); a._src.connect(a._g); a._g.connect(c.destination); return a._g;
+  }
+  function applyOut(a, m){
+    if (boost && a.srcObject) { a.muted = true; try { const g = outGain(a); if (g) g.gain.value = m ? 0 : 3; } catch(e){ a.muted = m; } }
+    else { a.muted = m; if (a._g) a._g.gain.value = 0; }
+  }
+  function setBoost(on){ boost = on; store.set('eh-boost', on ? '1' : '0'); renderSettings(); playAll(); }
+
+  // ---- Farben ----
+  const THEMES = {
+    neon:  { name: 'Neon',  pink: '#ff3fa4', violet: '#8b5cff', cyan: '#38e1ff', g1: '#3a1470', g2: '#5a0f45' },
+    ozean: { name: 'Ozean', pink: '#38bdf8', violet: '#2563eb', cyan: '#5eead4', g1: '#0c2a5a', g2: '#053b4a' },
+    sonne: { name: 'Sonne', pink: '#ff6b3d', violet: '#e0457b', cyan: '#ffd166', g1: '#5a1a2a', g2: '#5a3a0f' },
+    wald:  { name: 'Wald',  pink: '#3df5a6', violet: '#16a34a', cyan: '#b6ff5c', g1: '#0f3a24', g2: '#1f3a0f' },
+    gold:  { name: 'Gold',  pink: '#ffcc4d', violet: '#c28a12', cyan: '#fff1b8', g1: '#3a2a08', g2: '#2a1a05' }
+  };
+  function applyTheme(k){
+    const t = THEMES[k] || THEMES.neon, r = document.documentElement.style;
+    r.setProperty('--pink', t.pink); r.setProperty('--violet', t.violet); r.setProperty('--cyan', t.cyan);
+    r.setProperty('--g1', t.g1); r.setProperty('--g2', t.g2);
+    store.set('eh-theme', k); renderSettings();
+  }
+
+  // ---- Einstellungen + Fenster ----
+  function openSheet(id){ ['emoSheet','msgSheet','setSheet'].forEach(s => $(s).classList.toggle('hidden', s !== id)); $('sheetBg').classList.toggle('hidden', !id); if (id === 'msgSheet') renderMsgs(); }
+  function renderSettings(){
+    document.querySelectorAll('#voiceRow button').forEach(b => b.classList.toggle('sel', b.dataset.v === voice));
+    const bb = $('boostBtn'); if (bb) { bb.classList.toggle('sel', boost); bb.textContent = boost ? '🔊 Extra laut: AN' : '🔈 Extra laut: AUS'; }
+    const th = store.get('eh-theme') || 'neon';
+    document.querySelectorAll('#themeRow button').forEach(b => b.classList.toggle('sel', b.dataset.t === th));
+  }
+
+  // ---- Sprachnachrichten (bleiben gespeichert, kommen an, sobald der andere online ist) ----
+  const idb = (() => {
+    let dbp = null;
+    function db(){ return dbp = dbp || new Promise((res, rej) => { const r = indexedDB.open('eh-db', 1); r.onupgradeneeded = () => { r.result.createObjectStore('inbox', { keyPath: 'id' }); r.result.createObjectStore('outbox', { keyPath: 'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+    async function tx(st, mode, fn){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction(st, mode); const q = fn(t.objectStore(st)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); }
+    return { put: (st, v) => tx(st, 'readwrite', s => s.put(v)), del: (st, k) => tx(st, 'readwrite', s => s.delete(k)), all: st => tx(st, 'readonly', s => s.getAll()) };
+  })();
+  let rec = null, recChunks = [], recStart = 0, recTimer = null, recCancel = false;
+  function recMime(){ for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m; return ''; }
+  function startRec(){
+    if (rec || !track) return;
+    if (!window.MediaRecorder) { toast('Aufnehmen geht auf diesem Handy nicht.'); return; }
+    const t = track.clone(); t.enabled = true;
+    const mime = recMime();
+    try { rec = new MediaRecorder(new MediaStream([t]), mime ? { mimeType: mime } : undefined); } catch(e){ t.stop(); toast('Aufnehmen geht nicht.'); return; }
+    recChunks = []; recCancel = false; recStart = Date.now();
+    rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+    rec.onstop = async () => {
+      t.stop(); clearInterval(recTimer); const dur = Math.round((Date.now() - recStart) / 1000); const r = rec; rec = null; renderRec();
+      if (recCancel || dur < 1 || !recChunks.length) return;
+      const blob = new Blob(recChunks, { type: r.mimeType || mime || 'audio/mp4' });
+      const msg = { t: 'vmsg', id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), from: myName(), ts: Date.now(), dur, mime: blob.type, data: await blob.arrayBuffer() };
+      sendVoiceMsg(msg);
+    };
+    rec.start(); beep(700, 0.06);
+    recTimer = setInterval(() => { renderRec(); if (Date.now() - recStart > 60000) stopRec(false); }, 250);
+    renderRec();
+  }
+  function stopRec(cancel){ if (!rec) return; recCancel = !!cancel; try { rec.stop(); } catch(e){} }
+  function renderRec(){
+    const b = $('recBtn'), x = $('recCancel');
+    if (rec) { const s = Math.floor((Date.now() - recStart) / 1000); b.classList.add('on'); b.textContent = '⏹ Stopp & senden  ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); x.classList.remove('hidden'); }
+    else { b.classList.remove('on'); b.textContent = '⏺ Sprachnachricht aufnehmen'; x.classList.add('hidden'); }
+  }
+  async function sendVoiceMsg(msg){
+    if (mode === 'duo') {
+      await idb.put('outbox', msg); flushOutbox();
+      toast(D.ok() ? '📤 Wird gesendet …' : '⏳ Kommt an, sobald ' + PEOPLE[PEOPLE[me].other].name + ' online ist.');
+    } else {
+      const n = G.list().length; broadcast(msg);
+      toast(n ? '📤 Gesendet an ' + n : 'Niemand online – nicht gesendet.');
+    }
+    renderMsgs();
+  }
+  async function flushOutbox(){
+    if (mode !== 'duo' || !D.ok()) return;
+    try { (await idb.all('outbox')).forEach(m => D.send(m)); } catch(e){}
+  }
+  async function voiceIn(d, name, c){
+    if (d.data && ArrayBuffer.isView(d.data)) d.data = d.data.buffer.slice(d.data.byteOffset, d.data.byteOffset + d.data.byteLength);
+    if (typeof d.id !== 'string' || !(d.data instanceof ArrayBuffer) || d.data.byteLength > 3000000) return;
+    try { c && c.send({ t: 'vack', id: d.id }); } catch(e){}
+    const all = await idb.all('inbox');
+    if (all.some(x => x.id === d.id)) return;
+    await idb.put('inbox', { id: d.id, from: String(name).slice(0, 16), ts: Number(d.ts) || Date.now(), dur: Number(d.dur) || 0, mime: String(d.mime || 'audio/mp4'), data: d.data, heard: false });
+    all.sort((a, b) => a.ts - b.ts).slice(0, Math.max(0, all.length - 19)).forEach(x => idb.del('inbox', x.id));
+    toast('🎙️ Neue Sprachnachricht von ' + name); beep(990, 0.08); setTimeout(() => beep(1320, 0.1), 120);
+    renderMsgs();
+  }
+  let playing = null;
+  async function renderMsgs(){
+    let inbox = [], out = [];
+    try { inbox = await idb.all('inbox'); out = await idb.all('outbox'); } catch(e){}
+    const unread = inbox.filter(x => !x.heard).length;
+    $('msgBadge').textContent = unread; $('msgBadge').classList.toggle('hidden', !unread);
+    $('outInfo').textContent = out.length ? '⏳ ' + out.length + ' Nachricht' + (out.length > 1 ? 'en warten' : ' wartet') + ' auf ' + PEOPLE[PEOPLE[me] ? PEOPLE[me].other : 'eyad'].name : '';
+    const list = $('msgList'); list.innerHTML = '';
+    if (!inbox.length) { list.innerHTML = '<p class="small center">Noch keine Nachrichten.</p>'; return; }
+    inbox.sort((a, b) => b.ts - a.ts).forEach(m => {
+      const b = document.createElement('button'); b.className = 'msg' + (m.heard ? '' : ' new');
+      const t = new Date(m.ts);
+      b.textContent = '▶️ ' + m.from + ' · ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' · ' + Math.floor(m.dur / 60) + ':' + String(m.dur % 60).padStart(2, '0');
+      b.onclick = () => {
+        if (playing) { playing.pause(); playing = null; }
+        const a = new Audio(URL.createObjectURL(new Blob([m.data], { type: m.mime })));
+        a.setAttribute('playsinline', ''); a.play().catch(() => toast('Abspielen geht nicht.')); playing = a;
+        if (!m.heard) { m.heard = true; idb.put('inbox', m).then(renderMsgs); }
+      };
+      list.appendChild(b);
+    });
+  }
+
+  // Eingehende Extra-Nachrichten (von Zu-zweit und Gruppe)
+  function onExtra(d, name, c){
+    if (d.t === 'emoji' && EMOJIS.includes(d.e)) { flyEmoji(d.e, name); beep(1046, 0.05); }
+    else if (d.t === 'knock') knockIn(name);
+    else if (d.t === 'vmsg') voiceIn(d, name, c);
+    else if (d.t === 'vack' && typeof d.id === 'string') idb.del('outbox', d.id).then(renderMsgs);
+  }
+  const EXTRA = ['emoji', 'knock', 'vmsg', 'vack'];
+
 
   // ================= Zu zweit (Eyad <-> Hawlir) =================
   const D = (() => {
@@ -577,7 +851,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
       try { c.send({ t: 'photo', photo: myPhoto() }); } catch(e){}
       if (pending && pending.peer === c.peer) answer(pending);
       if (call && call.open) setStatus('on', 'Verbunden mit ' + nm() + ' ✅');
-      renderTalkBtn(); renderCall(); playAll();
+      renderTalkBtn(); renderCall(); playAll(); flushOutbox();
     }
     function reject(c){
       setTimeout(() => { try { c.close(); } catch(e){} }, 300);
@@ -624,6 +898,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
         if (c !== conn || !ok) return;   // ungeprüft: alles ignorieren
         if (d.t === 'talk') { onRemoteTalk(d, nm()); talkingIn(d.on); }
         if (d.t === 'call') onRemoteCall(d, nm());
+        if (EXTRA.includes(d.t)) onExtra(d, nm(), c);
         if (d.t === 'photo' && typeof d.photo === 'string' && d.photo.startsWith('data:image/') && d.photo.length < 400000) { store.set('eh-photo-' + you(), d.photo); paintHome(); }
       });
       c.on('close', () => { if (conn === c) { conn = null; ok = false; talkingIn(false); renderTalkBtn(); renderCall(); } });
@@ -649,6 +924,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
       stop(){ clearTimeout(timer); talkingIn(false); closeLinks(); ok = false; pinBad = false; hideTrust(); try { pending && pending.close(); } catch(e){} pending = null; if (peer) { try { peer.destroy(); } catch(e){} peer = null; } $('remote').srcObject = null; },
       send(m){ try { if (ok && conn && conn.open) conn.send(m); } catch(e){} },
       ok(){ return ok; },
+      pcs(){ return [call && call.peerConnection]; },
       talkers(){ return pTalking ? [PEOPLE[you()].name] : []; },
       expire(){ if (pTalking && Date.now() - pSeen > TALK_TIMEOUT) talkingIn(false); },
       wake(){ if (!peer || peer.destroyed || peer.disconnected) restart(); else if (me === 'hawlir' && !(call && call.open)) dial(); }
@@ -726,6 +1002,8 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
           if (d.on && !was) { beep(880, 0.09); if (anyPaused()) playAll(); }
         } else if (d.t === 'call') {
           onRemoteCall(d, x.name);
+        } else if (EXTRA.includes(d.t)) {
+          onExtra(d, x.name, c);
         } else if (d.t === 'roster' && Array.isArray(d.ids)) {
           d.ids.forEach(id => { if (typeof id === 'string' && id !== myId && shouldDial(id)) link(id); });
         }
@@ -782,6 +1060,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
         if (changed) { renderCrew(); showIncoming(); renderTalkBtn(); }
       },
       list(){ return online(); },
+      pcs(){ return [...members.values()].map(x => x.call && x.call.peerConnection); },
       wake(){ if (!peer || peer.destroyed || peer.disconnected) restart(); }
     };
   })();
@@ -899,6 +1178,18 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
   $('gStartBtn').onclick = () => { if (gcode) startMode('group', $('gErr')); else openGroupScreen(); };
   $('gShareBtn').onclick = () => shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:');
   $('stopBtn').onclick = stopAll;
+  EMOJIS.forEach(e => { const b = document.createElement('button'); b.textContent = e; b.onclick = () => { sendEmoji(e); openSheet(null); }; $('emoGrid').appendChild(b); });
+  Object.entries(THEMES).forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'sw'; b.dataset.t = k; b.title = t.name; b.style.background = 'linear-gradient(135deg,' + t.cyan + ',' + t.violet + ',' + t.pink + ')'; b.onclick = () => applyTheme(k); $('themeRow').appendChild(b); });
+  document.querySelectorAll('#voiceRow button').forEach(b => b.onclick = () => setVoice(b.dataset.v));
+  $('boostBtn').onclick = () => setBoost(!boost);
+  $('tEmo').onclick = () => openSheet('emoSheet');
+  $('tKnock').onclick = sendKnock;
+  $('tMsg').onclick = () => openSheet('msgSheet');
+  $('tSet').onclick = () => openSheet('setSheet');
+  $('sheetBg').onclick = () => openSheet(null);
+  $('recBtn').onclick = () => rec ? stopRec(false) : startRec();
+  $('recCancel').onclick = () => stopRec(true);
+  applyTheme(store.get('eh-theme') || 'neon');
   $('shareBtn').onclick = () => shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari. Den PIN sage ich dir.');
   $('shareBtn2').onclick = () => mode === 'group' ? shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:') : shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari. Den PIN sage ich dir.');
   $('resetBtn').onclick = () => {
