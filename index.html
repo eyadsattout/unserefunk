@@ -228,7 +228,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     <button id="latchBtn" class="latch" disabled>🎙️ Mikro dauerhaft an</button>
     <button id="callBtn" class="latch call" disabled>📞 Anruf-Modus (wie Telefon)</button>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Verbinde …</span></div>
-    <p class="small center" style="margin:6px 0 12px">Bildschirm bleibt an, solange die App offen ist. · <span class="verTxt"></span></p>
+    <p class="small center" style="margin:6px 0 12px">Bildschirm bleibt an, solange die App offen ist. · <span class="verTxt"></span><br><b id="roomTxt" style="letter-spacing:1px"></b></p>
     <footer><button id="shareBtn2">Link senden</button><button id="stopBtn">Beenden</button></footer>
   </section>
   <input type="file" id="photoIn" accept="image/*" class="hidden">
@@ -239,7 +239,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 9;
+  const APP_VERSION = 10;
   const PEOPLE = { eyad: { name: 'Eyad', idx: 1, other: 'hawlir' }, hawlir: { name: 'Hawlir', idx: 2, other: 'eyad' } };
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PREFIX = 'eh-funk-v1-';
@@ -506,6 +506,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
   async function startMode(m, errEl){
     if (!(await getMic(errEl))) return;
     mode = m; running = true; talking = false;
+    $('roomTxt').textContent = 'Code: ' + (m === 'duo' ? room : gcode);
     $('duoTop').classList.toggle('hidden', m !== 'duo');
     $('groupTop').classList.toggle('hidden', m !== 'group');
     $('incoming').textContent = ''; $('unlockBtn').classList.add('hidden');
