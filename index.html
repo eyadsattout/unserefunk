@@ -157,7 +157,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     <div class="card center">
       <p style="margin:0 0 6px;font-size:22px">🔑</p>
       <p style="margin:0 0 4px;font-weight:700">Euer geheimer PIN</p>
-      <p class="small" style="margin:0 0 10px">Eyad und Hawlir geben denselben PIN ein.<br>Mindestens 4 Zahlen.</p>
+      <p class="small" style="margin:0 0 10px">Eyad und Hawlir geben denselben PIN ein.<br>Mehr braucht ihr nicht. (mind. 4 Zahlen)</p>
       <input id="pinIn" class="code" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="PIN">
       <button class="glow" id="pinOk" style="margin-top:10px">Weiter</button>
       <div class="err" id="pinErr"></div>
@@ -239,7 +239,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 10;
+  const APP_VERSION = 11;
   const PEOPLE = { eyad: { name: 'Eyad', idx: 1, other: 'hawlir' }, hawlir: { name: 'Hawlir', idx: 2, other: 'eyad' } };
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PREFIX = 'eh-funk-v1-';
@@ -310,7 +310,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     try { await navigator.clipboard.writeText(url); alert('Link kopiert ♥\n' + url); } catch(e){ prompt('Link kopieren:', url); }
   }
   const base = () => location.origin + location.pathname;
-  const duoLink = () => base() + '#k=' + room + '&w=hawlir';
+  const duoLink = () => base() + '#w=hawlir';
   const groupLink = () => base() + '#g=' + gcode;
 
   // ---------- Foto ----------
@@ -506,7 +506,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
   async function startMode(m, errEl){
     if (!(await getMic(errEl))) return;
     mode = m; running = true; talking = false;
-    $('roomTxt').textContent = 'Code: ' + (m === 'duo' ? room : gcode);
+    $('roomTxt').textContent = m === 'group' ? 'Code: ' + gcode : '';
     $('duoTop').classList.toggle('hidden', m !== 'duo');
     $('groupTop').classList.toggle('hidden', m !== 'group');
     $('incoming').textContent = ''; $('unlockBtn').classList.add('hidden');
@@ -864,15 +864,21 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
   $('codeIn').oninput = () => { $('codeErr').textContent = ''; };
 
   $('meAvaHome').onclick = pickPhoto; $('meAvaGroup').onclick = pickPhoto;
-  $('duoBtn').onclick = () => {
-    if (!room) { if (me === 'eyad') { room = newCode(); store.set('eh-room', room); } else return show('codeScreen'); }
+  $('duoBtn').onclick = async () => {
     if (!store.get('eh-pin')) return show('pinScreen');
+    room = await roomFromPin(); store.set('eh-room', room);
     startMode('duo', $('homeErr'));
   };
-  $('pinOk').onclick = () => {
+  // Der PIN ist gleichzeitig der Treffpunkt: gleicher PIN = gleicher Raum. Kein Code nötig.
+  async function roomFromPin(){
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('room|' + store.get('eh-pin')));
+    return [...new Uint8Array(h)].slice(0, 10).map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  $('pinOk').onclick = async () => {
     const v = normPin($('pinIn').value);
     if (v.length < 4) { $('pinErr').textContent = 'Mindestens 4 Zahlen.'; return; }
     store.set('eh-pin', v); $('pinIn').value = ''; $('pinErr').textContent = '';
+    room = await roomFromPin(); store.set('eh-room', room);
     show('homeScreen'); startMode('duo', $('homeErr'));
   };
   $('pinIn').oninput = () => { $('pinErr').textContent = ''; };
@@ -893,8 +899,8 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
   $('gStartBtn').onclick = () => { if (gcode) startMode('group', $('gErr')); else openGroupScreen(); };
   $('gShareBtn').onclick = () => shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:');
   $('stopBtn').onclick = stopAll;
-  $('shareBtn').onclick = () => { if (!room) { room = newCode(); store.set('eh-room', room); } shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari:'); };
-  $('shareBtn2').onclick = () => mode === 'group' ? shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:') : shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari:');
+  $('shareBtn').onclick = () => shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari. Den PIN sage ich dir.');
+  $('shareBtn2').onclick = () => mode === 'group' ? shareUrl(groupLink(), 'Komm in unsere Funk-Gruppe 👥 Öffne den Link in Safari:') : shareUrl(duoLink(), 'Unser Walkie-Talkie ♥ Öffne den Link in Safari. Den PIN sage ich dir.');
   $('resetBtn').onclick = () => {
     if (!confirm('Wirklich neu einrichten?')) return;
     ['eh-me','eh-room','eh-group','eh-name','eh-pin'].forEach(store.del); me = null; room = null; gcode = null;
@@ -906,13 +912,10 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     const h = new URLSearchParams(location.hash.slice(1));
     const linkCode = clean(h.get('k')), linkGroup = clean(h.get('g'));
     let goGroup = false;
-    if (linkCode.length >= 6) {
-      room = linkCode; store.set('eh-room', room);
-      const w = h.get('w');
-      if (w && PEOPLE[w] && !me) { me = w; store.set('eh-me', me); }
-    }
+    const w = h.get('w');
+    if (w && PEOPLE[w] && !me) { me = w; store.set('eh-me', me); }
     if (linkGroup.length >= 6) { gcode = linkGroup; store.set('eh-group', gcode); goGroup = true; }
-    if (linkCode || linkGroup) history.replaceState(null, '', location.pathname);
+    if (linkCode || linkGroup || w) history.replaceState(null, '', location.pathname);
     if (running) return;
     if (goGroup && me && (me !== 'guest' || store.get('eh-name'))) openGroupScreen(); else route();
   }
