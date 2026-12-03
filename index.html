@@ -239,7 +239,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 8;
+  const APP_VERSION = 9;
   const PEOPLE = { eyad: { name: 'Eyad', idx: 1, other: 'hawlir' }, hawlir: { name: 'Hawlir', idx: 2, other: 'eyad' } };
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PREFIX = 'eh-funk-v1-';
@@ -437,7 +437,7 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     const b = $('talk'), others = othersTalking();
     if (duoLocked()) {
       b.disabled = true; b.classList.remove('active');
-      b.innerHTML = '<span class="ico">🔐</span>Prüfe<br>Handy …';
+      b.innerHTML = '<span class="ico">🔐</span>Warte auf<br>' + escapeHtml(PEOPLE[PEOPLE[me].other].name) + ' …';
       remotes().forEach(a => { a.muted = true; });
       $('latchBtn').disabled = true; return;
     }
@@ -869,12 +869,14 @@ footer{display:flex;gap:10px} footer button{font-size:15px;padding:12px}
     startMode('duo', $('homeErr'));
   };
   $('pinOk').onclick = () => {
-    const v = $('pinIn').value.replace(/\D/g, '');
+    const v = normPin($('pinIn').value);
     if (v.length < 4) { $('pinErr').textContent = 'Mindestens 4 Zahlen.'; return; }
     store.set('eh-pin', v); $('pinIn').value = ''; $('pinErr').textContent = '';
     show('homeScreen'); startMode('duo', $('homeErr'));
   };
   $('pinIn').oninput = () => { $('pinErr').textContent = ''; };
+  // Arabische/kurdische/persische Zahlen (٤٥٦ / ۴۵۶) werden zu 456 – so passt der PIN auf jedem Handy
+  function normPin(x){ return String(x).replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x0660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x06F0).replace(/\s/g, ''); }
   $('pinBack').onclick = route;
   $('pinChange').onclick = () => { $('pinIn').value = ''; show('pinScreen'); };
   $('groupBtn').onclick = openGroupScreen;
